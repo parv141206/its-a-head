@@ -33,7 +33,7 @@ function buildLines(analysis: FileAnalysis, opts: DocOptions): string[] {
 
   if (analysis.functionCount > 0 || analysis.classCount > 0) {
     rows.push(
-      `${e("🔧", "Symbols", ue)}${analysis.functionCount} function(s), ${analysis.classCount} class/type(s)`
+      `${e("🔧", "Symbols", ue)}${analysis.functionCount} function(s), ${analysis.classCount} class/type(s)`,
     );
   }
 
@@ -61,7 +61,11 @@ function buildLines(analysis: FileAnalysis, opts: DocOptions): string[] {
   return rows;
 }
 
-function buildHeader(analysis: FileAnalysis, style: CommentStyle, opts: DocOptions): string {
+function buildHeader(
+  analysis: FileAnalysis,
+  style: CommentStyle,
+  opts: DocOptions,
+): string {
   const contentLines = buildLines(analysis, opts);
   const width = 66;
   const title = "IT'S A HEAD — AUTO DOC";
@@ -163,7 +167,10 @@ function buildHeader(analysis: FileAnalysis, style: CommentStyle, opts: DocOptio
   return lines.join("\n") + "\n";
 }
 
-export function generateHeader(analysis: FileAnalysis, opts: DocOptions): string {
+export function generateHeader(
+  analysis: FileAnalysis,
+  opts: DocOptions,
+): string {
   const langInfo = getLanguageInfo(analysis.extension);
   return buildHeader(analysis, langInfo.comment, opts);
 }
@@ -190,12 +197,25 @@ export function stripExistingHeader(content: string): string {
   while (endLine < lines.length - 1) {
     endLine++;
     const t = lines[endLine].trim();
-    if (t === "--]]" || t === "=end" || t === "-->" || t === "*/" || t === "*/") {
+    if (
+      t === "--]]" ||
+      t === "=end" ||
+      t === "-->" ||
+      t === "*/" ||
+      t === "*/"
+    ) {
       endLine++;
       break;
     }
     // For line-comment styles, stop at first non-comment line
-    if (t !== "" && !t.startsWith("//") && !t.startsWith("#") && !t.startsWith("*") && !t.startsWith("///") && !t.startsWith("//!")) {
+    if (
+      t !== "" &&
+      !t.startsWith("//") &&
+      !t.startsWith("#") &&
+      !t.startsWith("*") &&
+      !t.startsWith("///") &&
+      !t.startsWith("//!")
+    ) {
       break;
     }
   }
@@ -205,7 +225,14 @@ export function stripExistingHeader(content: string): string {
   while (startLine > 0) {
     startLine--;
     const t = lines[startLine].trim();
-    if (t === "/**" || t === "/*!" || t === "/*" || t === "<!--" || t === "--[[" || t === "=begin") {
+    if (
+      t === "/**" ||
+      t === "/*!" ||
+      t === "/*" ||
+      t === "<!--" ||
+      t === "--[[" ||
+      t === "=begin"
+    ) {
       break;
     }
   }
@@ -218,14 +245,26 @@ export function stripExistingHeader(content: string): string {
   return lines.slice(endLine).join("\n");
 }
 
-export function injectHeader(originalContent: string, header: string, overwrite: boolean): string {
-  const stripped = overwrite ? stripExistingHeader(originalContent) : originalContent;
+export function injectHeader(
+  originalContent: string,
+  header: string,
+  overwrite: boolean,
+): string {
+  const stripped = overwrite
+    ? stripExistingHeader(originalContent)
+    : originalContent;
 
   // Preserve shebang lines (#!/usr/bin/env ...) — they must stay line 1
   if (stripped.startsWith("#!")) {
     const firstNewline = stripped.indexOf("\n");
     if (firstNewline !== -1) {
-      return stripped.slice(0, firstNewline + 1) + "\n" + header + "\n" + stripped.slice(firstNewline + 1);
+      return (
+        stripped.slice(0, firstNewline + 1) +
+        "\n" +
+        header +
+        "\n" +
+        stripped.slice(firstNewline + 1)
+      );
     }
   }
 

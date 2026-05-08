@@ -15,32 +15,44 @@ export function activate(context: vscode.ExtensionContext) {
   console.log("It's a Head: activated. Every file will have a head.");
 
   // --- Commands ---
-  const generateCmd = vscode.commands.registerCommand("itsahead.generateDoc", async () => {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-      vscode.window.showWarningMessage("It's a Head: No active editor. Open a file first.");
-      return;
-    }
-    await generateDocForEditor(editor);
-    vscode.window.showInformationMessage("It's a Head: Doc header generated!");
-  });
+  const generateCmd = vscode.commands.registerCommand(
+    "itsahead.generateDoc",
+    async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) {
+        vscode.window.showWarningMessage(
+          "It's a Head: No active editor. Open a file first.",
+        );
+        return;
+      }
+      await generateDocForEditor(editor);
+      vscode.window.showInformationMessage(
+        "It's a Head: Doc header generated!",
+      );
+    },
+  );
 
-  const removeCmd = vscode.commands.registerCommand("itsahead.removeDoc", async () => {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) return;
+  const removeCmd = vscode.commands.registerCommand(
+    "itsahead.removeDoc",
+    async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) return;
 
-    const { stripExistingHeader } = await import("./docGenerator");
-    const original = editor.document.getText();
-    const stripped = stripExistingHeader(original);
+      const { stripExistingHeader } = await import("./docGenerator");
+      const original = editor.document.getText();
+      const stripped = stripExistingHeader(original);
 
-    if (stripped === original) {
-      vscode.window.showInformationMessage("It's a Head: No header found to remove.");
-      return;
-    }
+      if (stripped === original) {
+        vscode.window.showInformationMessage(
+          "It's a Head: No header found to remove.",
+        );
+        return;
+      }
 
-    await replaceDocumentContent(editor, stripped);
-    vscode.window.showInformationMessage("It's a Head: Header removed.");
-  });
+      await replaceDocumentContent(editor, stripped);
+      vscode.window.showInformationMessage("It's a Head: Header removed.");
+    },
+  );
 
   // --- On-save listener ---
   const saveListener = vscode.workspace.onDidSaveTextDocument(async (doc) => {
@@ -49,19 +61,26 @@ export function activate(context: vscode.ExtensionContext) {
 
     if (isIgnored(doc.fileName)) return;
 
-    const editor = vscode.window.visibleTextEditors.find((e) => e.document === doc);
+    const editor = vscode.window.visibleTextEditors.find(
+      (e) => e.document === doc,
+    );
     if (!editor) return;
 
     await generateDocForEditor(editor);
   });
 
   // --- Status bar button ---
-  statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+  statusBarItem = vscode.window.createStatusBarItem(
+    vscode.StatusBarAlignment.Right,
+    100,
+  );
   statusBarItem.text = "$(symbol-file) It's a Head";
   statusBarItem.tooltip = "Generate doc header for this file";
   statusBarItem.command = "itsahead.generateDoc";
 
-  const showStatusBar = vscode.workspace.getConfiguration("itsahead").get<boolean>("showStatusBar", true);
+  const showStatusBar = vscode.workspace
+    .getConfiguration("itsahead")
+    .get<boolean>("showStatusBar", true);
   if (showStatusBar) {
     statusBarItem.show();
   }
@@ -69,12 +88,20 @@ export function activate(context: vscode.ExtensionContext) {
   // Update status bar visibility when config changes
   const configListener = vscode.workspace.onDidChangeConfiguration((e) => {
     if (e.affectsConfiguration("itsahead.showStatusBar")) {
-      const show = vscode.workspace.getConfiguration("itsahead").get<boolean>("showStatusBar", true);
+      const show = vscode.workspace
+        .getConfiguration("itsahead")
+        .get<boolean>("showStatusBar", true);
       show ? statusBarItem.show() : statusBarItem.hide();
     }
   });
 
-  context.subscriptions.push(generateCmd, removeCmd, saveListener, statusBarItem, configListener);
+  context.subscriptions.push(
+    generateCmd,
+    removeCmd,
+    saveListener,
+    statusBarItem,
+    configListener,
+  );
 }
 
 async function generateDocForEditor(editor: vscode.TextEditor): Promise<void> {
@@ -98,15 +125,20 @@ async function generateDocForEditor(editor: vscode.TextEditor): Promise<void> {
     }
   } catch (err) {
     console.error("It's a Head: Failed to generate header", err);
-    vscode.window.showErrorMessage(`It's a Head: ${err instanceof Error ? err.message : String(err)}`);
+    vscode.window.showErrorMessage(
+      `It's a Head: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
-async function replaceDocumentContent(editor: vscode.TextEditor, newContent: string): Promise<void> {
+async function replaceDocumentContent(
+  editor: vscode.TextEditor,
+  newContent: string,
+): Promise<void> {
   const doc = editor.document;
   const fullRange = new vscode.Range(
     doc.positionAt(0),
-    doc.positionAt(doc.getText().length)
+    doc.positionAt(doc.getText().length),
   );
 
   await editor.edit((editBuilder) => {
@@ -121,13 +153,19 @@ async function replaceDocumentContent(editor: vscode.TextEditor, newContent: str
 function isIgnored(filePath: string): boolean {
   const config = vscode.workspace.getConfiguration("itsahead");
   const ignoredExts = config.get<string[]>("ignoredExtensions", [
-    ".min.js", ".min.css", ".map", ".lock", ".snap",
+    ".min.js",
+    ".min.css",
+    ".map",
+    ".lock",
+    ".snap",
   ]);
 
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath).toLowerCase();
 
-  return ignoredExts.some((ignored) => base.endsWith(ignored) || ext === ignored);
+  return ignoredExts.some(
+    (ignored) => base.endsWith(ignored) || ext === ignored,
+  );
 }
 
 export function deactivate() {

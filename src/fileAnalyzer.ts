@@ -73,7 +73,10 @@ function countLines(content: string, singleLineComment: string): LineStats {
 function countSymbols(content: string, patterns: RegExp[]): number {
   let count = 0;
   for (const pattern of patterns) {
-    const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+    const re = new RegExp(
+      pattern.source,
+      pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g",
+    );
     const matches = content.match(re);
     if (matches) count += matches.length;
   }
@@ -82,7 +85,11 @@ function countSymbols(content: string, patterns: RegExp[]): number {
 
 function execGit(cmd: string, cwd: string): string {
   try {
-    return execSync(cmd, { cwd, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
+    return execSync(cmd, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
   } catch {
     return "";
   }
@@ -97,7 +104,8 @@ function getGitInfo(filePath: string): GitInfo {
       isRepo: false,
       branch: "",
       authorName: execGit("git config user.name", dir) || "Unknown",
-      authorEmail: execGit("git config user.email", dir) || "unknown@example.com",
+      authorEmail:
+        execGit("git config user.email", dir) || "unknown@example.com",
       lastCommitHash: "",
       lastCommitMessage: "",
       lastCommitDate: "",
@@ -107,12 +115,12 @@ function getGitInfo(filePath: string): GitInfo {
 
   const branch = execGit("git rev-parse --abbrev-ref HEAD", dir);
   const authorName = execGit("git config user.name", dir) || "Unknown";
-  const authorEmail = execGit("git config user.email", dir) || "unknown@example.com";
+  const authorEmail =
+    execGit("git config user.email", dir) || "unknown@example.com";
 
-  const logLine = execGit(
-    `git log -1 --format="%h|%s|%cr" -- "${filePath}"`,
-    dir
-  ) || execGit('git log -1 --format="%h|%s|%cr"', dir);
+  const logLine =
+    execGit(`git log -1 --format="%h|%s|%cr" -- "${filePath}"`, dir) ||
+    execGit('git log -1 --format="%h|%s|%cr"', dir);
 
   const [hash, msg, date] = logLine.split("|");
 
@@ -135,7 +143,10 @@ function formatDate(date: Date): string {
   return date.toISOString().replace("T", " ").slice(0, 19);
 }
 
-export async function analyzeFile(filePath: string, content: string): Promise<FileAnalysis> {
+export async function analyzeFile(
+  filePath: string,
+  content: string,
+): Promise<FileAnalysis> {
   const ext = path.extname(filePath);
   const langInfo = getLanguageInfo(ext);
 
