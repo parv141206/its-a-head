@@ -1,0 +1,86 @@
+{
+  "name": "its-a-head",
+  "displayName": "It's a Head",
+  "description": "Auto-generates doc headers for any file — because every file deserves a head.",
+  "version": "0.1.0",
+  "publisher": "parv141206",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Formatters"],
+  "icon": "icon.png",
+  "keywords": ["documentation", "auto-doc", "header", "comments"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "itsahead.generateDoc",
+        "title": "Generate Doc Header",
+        "category": "It's a Head",
+        "icon": "$(symbol-file)"
+      },
+      {
+        "command": "itsahead.removeDoc",
+        "title": "Remove Doc Header",
+        "category": "It's a Head",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "itsahead.generateDoc",
+          "when": "editorIsOpen",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "It's a Head",
+      "properties": {
+        "itsahead.generateOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Auto-generate doc header when you hit save. Disable if you value your sanity."
+        },
+        "itsahead.useEmojis": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use emojis in the generated header. Makes it pop at showcases."
+        },
+        "itsahead.overwriteExisting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Replace existing It's-a-Head header on each save, keeping it fresh."
+        },
+        "itsahead.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the 'It's a Head' button in the status bar."
+        },
+        "itsahead.ignoredExtensions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [".min.js", ".min.css", ".map", ".lock", ".snap"],
+          "description": "File extensions to skip. Minified files don't need heads."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "bun run esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "build:prod": "bun run esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "watch": "bun run esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "package": "bun run build:prod && vsce package --no-dependencies",
+    "vscode:prepublish": "bun run build:prod",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "esbuild": "^0.20.2",
+    "typescript": "^5.4.2"
+  }
+}
